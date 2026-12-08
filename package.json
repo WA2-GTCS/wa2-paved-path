@@ -5,6 +5,14 @@
   "license": "MIT",
   "private": false,
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WA2-GTCS/wa2-paved-path.git"
+  },
+  "homepage": "https://github.com/WA2-GTCS/wa2-paved-path#readme",
+  "bugs": {
+    "url": "https://github.com/WA2-GTCS/wa2-paved-path/issues"
+  },
   "bin": {
     "paved-path": "dist/index.js"
   },
