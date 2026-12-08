@@ -2,50 +2,39 @@
 
 **Service Scaffolding · Developer Platform Engineering**
 
-Paved Path is a CLI-first service scaffolding tool for repeatable, secure-by-default engineering workflows. This repository is the first delivery target in the WA² Core Projects initiative.
-
-## Current implementation
-
-- TypeScript CLI foundation
-- Versioned template metadata
-- Node.js API starter template
-- Safe project-name and output-path validation
-- Dry-run support
-- Unit tests for core generation behaviour
-
-This is an active implementation repository, not yet a production release. Package publication, CI execution, security scanning, and deployment are not yet verified.
+Paved Path is a local-first CLI for repeatable, secure-by-default service generation.
 
 ## Requirements
-
-- Node.js 24+
-- pnpm 10+
+- Node.js 22 or newer
+- npm 10 or newer (zero external dependencies)
 
 ## Development
-
 ```bash
-pnpm install
-pnpm typecheck
-pnpm test
-pnpm build
-pnpm dev -- list
-pnpm dev -- create orders-api --template node-api --directory . --dry-run
+npm ci
+npm test
+npm run check
+node src/cli.mjs list
+node src/cli.mjs create orders-api --template node-api --directory .
 ```
 
-## Documentation
+## CLI
+```bash
+paved-path list
+paved-path create orders-api --template node-api --directory .
+paved-path create orders-api --dry-run
+paved-path create orders-api --force
+```
 
-- [Architecture](docs/ARCHITECTURE.md)
-- [Security](docs/SECURITY.md)
-- [Roadmap](docs/ROADMAP.md)
+The initial template produces a dependency-free Node.js HTTP service, health endpoint, integration test, Dockerfile, and environment example.
 
-## Principles
+## Security
+- Strict project-name allowlist.
+- Manifest validation rejects absolute paths, traversal, and duplicate paths.
+- Output root is canonicalized with realpath.
+- Destination symlinks and non-directory targets are rejected, including with --force.
+- Files are written into a private staging directory and published through same-filesystem rename.
+- Forced replacement uses a rollback backup.
+- No telemetry, network calls, credential collection, or generated secrets.
 
-- Local-first generation; no hidden network requests.
-- Safe names and output paths.
-- No silent overwrites.
-- No secrets in generated templates.
-- Independently versioned templates.
-- Reproducible builds and transparent validation.
-
-## License
-
-MIT.
+## Release status
+Version 0.1.0 is an engineering candidate. CI, package publication, and registry installation must pass before this is described as a production release.
