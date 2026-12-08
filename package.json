@@ -27,8 +27,9 @@
     "test": "vitest run",
     "test:integration": "node scripts/verify-generated.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "check": "pnpm typecheck && pnpm test && pnpm build && pnpm test:integration",
-    "prepublishOnly": "pnpm check"
+    "check": "pnpm typecheck && pnpm test && pnpm build && pnpm test:integration && pnpm test:package",
+    "prepublishOnly": "pnpm check",
+    "test:package": "node scripts/verify-package.mjs"
   },
   "engines": {
     "node": ">=24"
