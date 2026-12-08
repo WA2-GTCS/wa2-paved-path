@@ -13,11 +13,11 @@
 - [x] Tag-triggered npm provenance release workflow
 
 ## Release gates still requiring external verification
-- [x] Hardening-branch CI run passes with immutable action pins (run #66); pull-request CI still requires PR synchronization
+- [x] Hardening-branch and pull-request CI pass with immutable action pins (runs #66, #68, #69)
 - [x] Lockfile committed and validated with frozen installation
-- [ ] npm @wa2 scope ownership and trusted publisher configuration verified
+- [ ] npm @wa2 scope ownership and trusted publisher configuration verified (requires npm account-side setup)
 - [x] GitHub Actions pinned to immutable commit SHAs
-- [ ] Published package installed and smoke-tested from npm
+- [ ] Published package installed and smoke-tested from npm (blocked on npm trusted publisher setup)
 
 ## Subsequent product development
 - [ ] Add Fastify, Next.js, Python/FastAPI, and worker templates
