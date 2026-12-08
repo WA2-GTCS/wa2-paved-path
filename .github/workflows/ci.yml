@@ -5,44 +5,25 @@ on:
   pull_request:
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
-          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
       - uses: actions/setup-node@v4
         with:
           node-version: 24
       - uses: pnpm/action-setup@v4
         with:
           version: 10.0.0
-      - name: Generate lockfile
-        run: pnpm install --lockfile-only --ignore-scripts
-      - name: Commit newly generated lockfile on trusted branch pushes
-        if: github.event_name == 'push'
-        run: |
-          git add pnpm-lock.yaml
-          if ! git diff --cached --quiet -- pnpm-lock.yaml; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "build: add reproducible pnpm lockfile"
-            git push
-          fi
-      - name: Require committed lockfile on pull requests
-        if: github.event_name == 'pull_request'
+      - name: Require committed lockfile
         run: |
           test -f pnpm-lock.yaml
           git ls-files --error-unmatch pnpm-lock.yaml
-          git diff --exit-code -- pnpm-lock.yaml
-      - name: Install from lockfile
+      - name: Install exact locked dependencies
         run: pnpm install --frozen-lockfile
-      - name: Typecheck, unit tests, build, and generated-project integration test
+      - name: Typecheck, unit tests, build, generated service, and clean package installation
         run: pnpm check
-      - name: Clean consumer installation test
-        run: pnpm test:package
       - name: Production dependency audit
         run: pnpm audit --prod --audit-level high
