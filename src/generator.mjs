@@ -52,7 +52,16 @@ export async function generateProject({ name, template: templateId = "node-api",
     return { target, files: files.map(f => f.path), written: true };
   } finally {
     if (!published) await rm(staging, { recursive: true, force: true });
-    if (movedExisting && !(await statOrNull(target))) await rename(backup, target);
-    await rm(backup, { recursive: true, force: true });
+    if (movedExisting) {
+      const targetNow = await statOrNull(target);
+      if (!published && !targetNow) {
+        // If rollback itself fails, leave the backup untouched for manual recovery.
+        await rename(backup, target);
+        movedExisting = false;
+      } else if (published) {
+        await rm(backup, { recursive: true, force: true });
+        movedExisting = false;
+      }
+    }
   }
 }
