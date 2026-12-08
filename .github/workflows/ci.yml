@@ -8,14 +8,25 @@ permissions:
   contents: read
 jobs:
   verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
-          cache: npm
+          node-version: ${{ matrix.node }}
       - run: npm ci
       - run: npm test
       - run: npm run check
-      - run: npm pack --dry-run
+      - name: Verify distributable archive in a clean prefix
+        run: |
+          npm pack --dry-run
+          ARCHIVE="$(npm pack --silent)"
+          TEMP_PREFIX="$(mktemp -d)"
+          npm install --prefix "$TEMP_PREFIX" "$PWD/$ARCHIVE"
+          "$TEMP_PREFIX/node_modules/.bin/paved-path" --version
+          "$TEMP_PREFIX/node_modules/.bin/paved-path" list
+          rm -rf "$TEMP_PREFIX" "$ARCHIVE"
