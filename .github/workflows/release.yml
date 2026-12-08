@@ -18,10 +18,14 @@ jobs:
         with:
           version: 10.0.0
       - name: Use npm with trusted-publishing support
-        run: npm install --global npm@^11.15.0
+        run: npm install --global npm@latest
+      - name: Require tag to match package version
+        run: |
+          PACKAGE_VERSION="$(node -p "require('./package.json').version")"
+          test "$GITHUB_REF_NAME" = "v$PACKAGE_VERSION"
       - name: Install exact locked dependencies
         run: pnpm install --frozen-lockfile
-      - name: Verify package and generated service
+      - name: Verify all release gates
         run: pnpm check
-      - name: Publish with OIDC provenance
-        run: npm publish --access public
+      - name: Publish public package with npm provenance
+        run: npm publish --access public --provenance
