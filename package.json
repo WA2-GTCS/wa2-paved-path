@@ -12,6 +12,7 @@
     "src/generator.mjs",
     "src/templates.mjs",
     "README.md",
+    "LICENSE",
     "LICENSE"
   ],
   "engines": {
