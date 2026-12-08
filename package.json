@@ -12,11 +12,10 @@
     "src/generator.mjs",
     "src/templates.mjs",
     "README.md",
-    "LICENSE",
     "LICENSE"
   ],
   "engines": {
-    "node": ">=22"
+    "node": ">=22.9.0"
   },
   "scripts": {
     "test": "node --test",
