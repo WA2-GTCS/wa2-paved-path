@@ -8,7 +8,7 @@
 - [x] Staged generation and rollback-aware replacement
 - [x] Unit tests for path safety and replacement behaviour
 - [x] Generated-service install, test, build, and HTTP integration verifier
-- [x] Package tarball verification in an isolated consumer prefix (install, CLI version, template listing, generated-project smoke test)
+- [ ] Package tarball verification in an isolated consumer prefix (install, CLI version, template listing, generated-project smoke test) — test added; CI execution pending
 - [x] CI workflow for lockfile generation/validation and frozen installs
 - [x] Tag-triggered npm provenance release workflow
 
