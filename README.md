@@ -5,8 +5,16 @@
 Paved Path is a local-first CLI for repeatable, secure-by-default service generation.
 
 ## Requirements
-- Node.js 22 or newer
+- Node.js 22.9 or newer
 - npm 10 or newer (zero external dependencies)
+
+## Install (after npm publication)
+
+```bash
+npm install --global @wa2/paved-path
+paved-path list
+paved-path create orders-api --template node-api --directory .
+```
 
 ## Development
 ```bash
