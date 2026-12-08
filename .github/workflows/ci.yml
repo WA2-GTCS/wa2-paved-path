@@ -1,0 +1,30 @@
+name: CI
+on:
+  push:
+    branches: [main, "hardening/**"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.0.0
+      - name: Require committed lockfile
+        run: |
+          test -f pnpm-lock.yaml
+          git ls-files --error-unmatch pnpm-lock.yaml
+      - name: Install exact locked dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Typecheck, unit tests, build, generated service, and clean package installation
+        run: pnpm check
+      - name: Production dependency audit
+        run: pnpm audit --prod --audit-level high

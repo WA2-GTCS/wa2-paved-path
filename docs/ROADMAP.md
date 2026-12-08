@@ -1,16 +1,26 @@
 # Delivery roadmap
 
-## Foundation
+## Implemented in 0.2.0 release candidate
 - [x] TypeScript CLI and template registry
 - [x] Node.js API template
-- [x] Input/path validation and dry-run
-- [x] Unit tests and architecture/security notes
+- [x] Project-name and template-path validation
+- [x] Destination symlink rejection
+- [x] Staged generation and rollback-aware replacement
+- [x] Unit tests for path safety and replacement behaviour
+- [x] Generated-service install, test, build, and HTTP integration verifier
+- [x] Package tarball verification in an isolated consumer prefix (install, CLI version, template listing, generated-project smoke test)
+- [x] CI workflow for lockfile generation/validation and frozen installs
+- [x] Tag-triggered npm provenance release workflow
 
-## Validation and release
-- [ ] Install dependencies; generate and commit pnpm lockfile
-- [ ] Run typecheck, unit, integration, and generated-project tests
-- [ ] Add transactional writes and symlink protection
-- [ ] Add template version pinning and checksums
-- [ ] Add Fastify template, release automation, SBOM, security scanning
-- [ ] Configure npm trusted publishing and verify clean install
-- [ ] Publish docs and release notes
+## Release gates still requiring external verification
+- [x] Hardening-branch CI run passes with immutable action pins (run #66); pull-request CI still requires PR synchronization
+- [x] Lockfile committed and validated with frozen installation
+- [ ] npm @wa2 scope ownership and trusted publisher configuration verified
+- [x] GitHub Actions pinned to immutable commit SHAs
+- [ ] Published package installed and smoke-tested from npm
+
+## Subsequent product development
+- [ ] Add Fastify, Next.js, Python/FastAPI, and worker templates
+- [ ] Add template manifest checksums and explicit template compatibility metadata
+- [ ] Add Windows/macOS/Linux CI matrix
+- [ ] Add release notes automation and SBOM publication
