@@ -1,4 +1,4 @@
-import { access, lstat, mkdir, mkdtemp, realpath, rename, rm, writeFile } from "node:fs/promises";
+import { lstat, mkdir, mkdtemp, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { getTemplate, type TemplateFile } from "./templates.js";
@@ -49,27 +49,37 @@ async function inspectDestination(target: string): Promise<boolean> {
   }
 }
 
-/** Stage all files first, then promote the complete tree by same-filesystem rename. */
+/** Stage all files before promotion; preserve recovery data if rollback fails. */
 export async function generateProject(options: GenerateOptions) {
   validateProjectName(options.name);
   const template = getTemplate(options.template);
   if (!template) throw new Error("Unknown template. Run paved-path list.");
 
-  await mkdir(options.directory, { recursive: true });
-  const root = await realpath(options.directory);
+  const requestedRoot = path.resolve(options.directory);
+  const requestedTarget = path.join(requestedRoot, options.name);
+  const files = template.files(options.name);
+  validateTemplateFiles(files);
+
+  // Dry-run must be read-only, including when its output parent does not exist.
+  if (options.dryRun) {
+    const exists = await inspectDestination(requestedTarget);
+    if (exists && !options.force) throw new Error("Destination exists; pass --force to replace it.");
+    return { target: requestedTarget, files: files.map((file) => file.path), written: false };
+  }
+
+  await mkdir(requestedRoot, { recursive: true });
+  const root = await realpath(requestedRoot);
   const target = path.join(root, options.name);
   if (path.dirname(target) !== root) throw new Error("Output path escapes selected directory.");
 
   const exists = await inspectDestination(target);
   if (exists && !options.force) throw new Error("Destination exists; pass --force to replace it.");
 
-  const files = template.files(options.name);
-  validateTemplateFiles(files);
-  if (options.dryRun) return { target, files: files.map((file) => file.path), written: false };
-
   const staging = await mkdtemp(path.join(root, "." + options.name + ".paved-path-"));
   let backup: string | undefined;
   let committed = false;
+  let cleanupWarning: string | undefined;
+
   try {
     for (const file of files) {
       const destination = path.resolve(staging, ...file.path.split("/"));
@@ -82,22 +92,42 @@ export async function generateProject(options: GenerateOptions) {
       backup = path.join(root, "." + options.name + ".backup-" + randomUUID());
       await rename(target, backup);
     }
+
     try {
       await rename(staging, target);
       committed = true;
-    } catch (error) {
-      if (backup) await rename(backup, target);
-      backup = undefined;
-      throw error;
+    } catch (promotionError) {
+      if (backup) {
+        try {
+          await rename(backup, target);
+          backup = undefined;
+        } catch (rollbackError) {
+          throw new AggregateError(
+            [promotionError, rollbackError],
+            "Promotion failed and rollback could not restore the previous project. Recovery backup retained at: " + backup
+          );
+        }
+      }
+      throw promotionError;
     }
+
     if (backup) {
-      await rm(backup, { recursive: true, force: true });
-      backup = undefined;
+      try {
+        await rm(backup, { recursive: true });
+        backup = undefined;
+      } catch {
+        cleanupWarning = "Project created, but the previous backup could not be removed: " + backup;
+      }
     }
-    return { target, files: files.map((file) => file.path), written: true };
+
+    return {
+      target,
+      files: files.map((file) => file.path),
+      written: true,
+      ...(cleanupWarning ? { cleanupWarning } : {})
+    };
   } finally {
     if (!committed) await rm(staging, { recursive: true, force: true });
-    // If cleanup itself fails, preserve the backup for manual recovery.
-    if (backup) void access(backup);
+    // Do not remove a backup after failed rollback: it is recovery data.
   }
 }
